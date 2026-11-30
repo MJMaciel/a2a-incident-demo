@@ -1,0 +1,130 @@
+[tool.uv.workspace]
+members = ["packages/*", "services/*"]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+# First-party detection for import sorting: every workspace member's src/.
+src = [
+    "packages/agent-common/src",
+    "services/auth-server/src",
+    "services/commander/src",
+    "services/logs-analyst/src",
+    "services/mcp-ops-tools/src",
+    "services/metrics-analyst/src",
+    "services/remediation/src",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "UP",   # pyupgrade (modern syntax for 3.13)
+    "B",    # bugbear (likely bugs)
+    "SIM",  # simplifications
+    "C4",   # comprehensions
+    "ASYNC",# blocking calls inside async code
+    "RUF",  # ruff-specific
+    "T20",  # no print()
+]
+
+[tool.ruff.lint.per-file-ignores]
+# These are CLI entry points or placeholder stubs: stdout is their interface.
+"services/auth-server/src/auth_server/hash_secret.py" = ["T201"]
+"services/commander/src/commander/report.py" = ["T201"]
+"services/mcp-ops-tools/src/mcp_ops_tools/simulator.py" = ["T201"]
+"services/*/src/*/__init__.py" = ["T201"]
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.13"
+strict = true
+# Only the source trees: tests are not packages and share module names.
+files = [
+    "packages/agent-common/src",
+    "services/auth-server/src",
+    "services/commander/src",
+    "services/logs-analyst/src",
+    "services/mcp-ops-tools/src",
+    "services/metrics-analyst/src",
+    "services/remediation/src",
+]
+mypy_path = [
+    "packages/agent-common/src",
+    "services/auth-server/src",
+    "services/commander/src",
+    "services/logs-analyst/src",
+    "services/mcp-ops-tools/src",
+    "services/metrics-analyst/src",
+    "services/remediation/src",
+]
+explicit_package_bases = true
+
+# ------------------------------------------------------- import-linter
+[tool.importlinter]
+root_packages = [
+    "auth_server",
+    "commander",
+    "logs_analyst",
+    "mcp_ops_tools",
+    "remediation",
+]
+
+# Hexagonal rule, one contract per service: infrastructure may import
+# application and domain, application may import domain, domain imports neither.
+
+[[tool.importlinter.contracts]]
+name = "auth-server layers"
+type = "layers"
+layers = [
+    "auth_server.infrastructure",
+    "auth_server.application",
+    "auth_server.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "commander layers"
+type = "layers"
+layers = [
+    "commander.infrastructure",
+    "commander.application",
+    "commander.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "logs-analyst layers"
+type = "layers"
+layers = [
+    "logs_analyst.infrastructure",
+    "logs_analyst.application",
+    "logs_analyst.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "mcp-ops-tools layers"
+type = "layers"
+layers = [
+    "mcp_ops_tools.infrastructure",
+    "mcp_ops_tools.application",
+    "mcp_ops_tools.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "remediation layers"
+type = "layers"
+layers = [
+    "remediation.infrastructure",
+    "remediation.application",
+    "remediation.domain",
+]
+
+[dependency-groups]
+dev = [
+    "import-linter>=2.17",
+    "mypy>=2.4.1",
+    "ruff>=0.17.6",
+    "types-protobuf>=7.35.1.20261122",
+]

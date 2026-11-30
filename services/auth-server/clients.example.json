@@ -1,0 +1,30 @@
+{
+  "clients": [
+    {
+      "client_id": "commander-agent",
+      "secret_sha256": "REPLACE_WITH_THE_SHA256_PRINTED_BY_auth-hash-secret",
+      "token_ttl_seconds": 300,
+      "grants": {
+        "logs-analyst": ["logs:analyze"],
+        "metrics-analyst": ["metrics:analyze"],
+        "remediation": ["remediation:execute"]
+      }
+    },
+    {
+      "client_id": "logs-analyst-agent",
+      "secret_sha256": "REPLACE_WITH_THE_SHA256_PRINTED_BY_auth-hash-secret",
+      "token_ttl_seconds": 300,
+      "grants": {
+        "ops-tools": ["ops:read"]
+      }
+    },
+    {
+      "client_id": "remediation-agent",
+      "secret_sha256": "REPLACE_WITH_THE_SHA256_PRINTED_BY_auth-hash-secret",
+      "token_ttl_seconds": 300,
+      "grants": {
+        "ops-tools": ["ops:write"]
+      }
+    }
+  ]
+}

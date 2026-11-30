@@ -1,0 +1,29 @@
+[project]
+name = "auth-server"
+version = "0.1.0"
+description = "OAuth2 client-credentials server that issues signed JWTs for agent-to-agent calls"
+readme = "README.md"
+authors = [
+    { name = "MJMaciel", email = "matias.j.maciel@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.165.0",
+    "pyjwt[crypto]>=2.15.1",
+    "python-multipart>=0.0.34",
+    "uvicorn>=0.54.0",
+]
+
+[project.scripts]
+auth-server = "auth_server.main:main"
+auth-hash-secret = "auth_server.hash_secret:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+]
